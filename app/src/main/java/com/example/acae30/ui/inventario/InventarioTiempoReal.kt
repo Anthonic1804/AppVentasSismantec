@@ -56,7 +56,7 @@ class InventarioTiempoReal : AppCompatActivity() {
         private const val MIN_BUSQUEDA = 3
         private const val HINT_MINIMO = "Escribe al menos 3 letras"
         private const val DEBOUNCE_MS = 300L
-        private const val TAKE = 20
+        private const val TAKE = 50
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -148,7 +148,7 @@ class InventarioTiempoReal : AppCompatActivity() {
             try {
                 delay(DEBOUNCE_MS)
                 val lista = inventarioReal.obtenerInventarioPorDescripcion(this@InventarioTiempoReal, busqueda, TAKE)
-                mostrarLista(lista)
+                mostrarLista(lista.sortedByDescending { it.existencia })
             } catch (e: kotlinx.coroutines.CancellationException) {
                 // búsqueda cancelada por tecleo nuevo, no es error
             } catch (e: Exception) {

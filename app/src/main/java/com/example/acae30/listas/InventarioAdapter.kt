@@ -68,7 +68,7 @@ class InventarioAdapter(
         vista.titulo.text = lista[i].Codigo
         vista.descripcion.text = lista[i].descripcion
         vista.precio.text = "$" + String.format("%.${decPrecios}f", lista[i].Precio_iva)
-        vista.existencia.text = "${String.format("%.2f", lista[i].Existencia)}" + " " + if(lista[i].Unidad_medida.isNullOrBlank()) "UNIDAD" else lista[i].Unidad_medida
+        vista.existencia.text = "${String.format("%.2f", lista[i].Existencia)}" + " " + if(lista[i].Unidad_medida.isNullOrBlank()) "UND" else lista[i].Unidad_medida
         vista.fraccion.text = "${String.format("%.2f", lista[i].Existencia_u)}" + " " + lista[i].Nombre_fraccion
 
         if(vistaInventario == 1){

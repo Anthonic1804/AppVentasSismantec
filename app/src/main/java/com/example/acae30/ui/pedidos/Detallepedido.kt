@@ -968,7 +968,7 @@ class Detallepedido : AppCompatActivity() {
                 val formaPago = when(forma) {
                     "CHEQUE" -> "Cheque"
                     "TARJETA" -> "Tarjeta"
-                    "DEPOSITO" -> "Transferencia-Depósito Ba"
+                    "DEPOSITO" -> "Transferencia-Depósito Bancario"
                     else -> "Efectivo"
                 }
 

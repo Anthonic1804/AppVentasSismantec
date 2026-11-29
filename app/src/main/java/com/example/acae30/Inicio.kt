@@ -12,6 +12,7 @@ import android.os.Bundle
 import android.os.StrictMode
 import android.view.MenuItem
 import android.widget.Button
+import android.widget.Toast
 import androidx.appcompat.app.ActionBarDrawerToggle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
@@ -607,9 +608,10 @@ class Inicio : AppCompatActivity(), NavigationView.OnNavigationItemSelectedListe
     }
 
     private fun menuAverias(){
-        val intento = Intent(this@Inicio, MenuAverias::class.java)
+        /*val intento = Intent(this@Inicio, MenuAverias::class.java)
         startActivity(intento)
-        finish()
+        finish()*/
+        Toast.makeText(this, "OPCIÓN EN DESARROLLO", Toast.LENGTH_SHORT).show()
     }
 
     private fun menuCxC(){

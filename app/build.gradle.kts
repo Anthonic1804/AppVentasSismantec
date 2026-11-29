@@ -13,8 +13,8 @@ android {
         minSdk = 26
 
         //Valores para el Versionamiento
-        val appVersionCode = 3
-        val appVersionName = "3.80"
+        val appVersionCode = 4
+        val appVersionName = "3.81"
 
         versionCode = appVersionCode
         versionName = appVersionName
@@ -22,7 +22,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         //Formateando el Texto para el Versionamiento
-        val versionNameDisplay = "Ver. $appVersionName - Rev. %03d".format(appVersionCode)
+        val versionNameDisplay = "Ver. $appVersionName - Rev-29112026-%03d".format(appVersionCode)
 
         // BuildConfig
         buildConfigField("String", "VERSION_DISPLAY", "\"$versionNameDisplay\"")

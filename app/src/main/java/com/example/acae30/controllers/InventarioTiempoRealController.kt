@@ -45,14 +45,14 @@ class InventarioTiempoRealController {
     //Activity distinga "0 resultados" de "fallo de red".
     //------------------------------------------------------------------
 
-    suspend fun obtenerInventarioPorDescripcion(context: Context, busqueda: String, take: Int = 20) : List<InventarioTiempoRealDto>{
+    suspend fun obtenerInventarioPorDescripcion(context: Context, busqueda: String, take: Int = 50) : List<InventarioTiempoRealDto>{
         return withContext(Dispatchers.IO){
             iniciarlizarVariables(context)
             val baseUrl = servidor
             val api = RetrofitCliente.obtenerApi<InventarioApi>(baseUrl, context)
 
             val query = busqueda.trim()
-            val takeClamped = take.coerceIn(1, 30)
+            val takeClamped = take.coerceIn(1, 50)
 
             try {
                 api.obtenerProductoPorString(query, takeClamped)
@@ -72,7 +72,7 @@ class InventarioTiempoRealController {
     //devuelve los primeros `limit` por Id.
     //------------------------------------------------------------------
 
-    suspend fun obtenerPaginaInicial(context: Context, offset: Int = 0, limit: Int = 20) : List<InventarioTiempoRealDto>{
+    suspend fun obtenerPaginaInicial(context: Context, offset: Int = 0, limit: Int = 50) : List<InventarioTiempoRealDto>{
         return obtenerInventarioPorDescripcion(context, "", limit)
     }
 

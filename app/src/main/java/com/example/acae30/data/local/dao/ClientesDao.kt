@@ -103,7 +103,7 @@ interface ClientesDao {
     //------------------------------------------------------
     @Query("""
         SELECT * FROM clientes 
-        WHERE (cliente LIKE '%' || :filtro || '%' OR codigo LIKE '%' || :filtro || '%')
+        WHERE (cliente LIKE '%' || :filtro || '%' OR codigo LIKE '%' || :filtro || '%' OR Nombre_Comercial LIKE '%' || :filtro || '%')
         AND (:idRuta = 0 OR id_ruta = :idRuta)
         ORDER BY cliente ASC
     """)
