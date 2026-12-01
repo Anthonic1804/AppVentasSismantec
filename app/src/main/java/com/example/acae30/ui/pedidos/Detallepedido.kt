@@ -163,6 +163,8 @@ class Detallepedido : AppCompatActivity() {
     private var isProcessing = false
     private var inventarioTiempoReal: Boolean = false
     
+    // FLAG DE CONTROL: Evita descargas duplicadas de inventario para el mismo pedido
+    private var inventarioYaDescargado = false
     // FLAG DE CONTROL: Evita que cambios programáticos en los spinners corrompan la BD al cambiar de pedido
     private var ignorarCambioProgramatico = false
 
@@ -441,6 +443,9 @@ class Detallepedido : AppCompatActivity() {
                 terminosPedidos = it.Terminos ?: ""
                 nombreSucursalPedido = it.Nombre_sucursal ?: ""
                 idPedidoServidor = it.Id_pedido_sistema ?: 0
+
+                // Si el pedido ya viene cerrado (guardado localmente) o enviado, marcamos que el inventario ya fue descontado
+                inventarioYaDescargado = (it.Cerrado == 1 || it.Enviado == 1)
 
                 // Si estamos en modo visualización ("ver"), cargamos los totales directamente desde la BD (Room)
                 if (from == "ver") {
@@ -1053,8 +1058,15 @@ class Detallepedido : AppCompatActivity() {
     }
 
     private fun descargarInventario(){
+        if (inventarioYaDescargado) {
+            Timber.d("[DETALLE_PEDIDO] El inventario ya fue descontado previamente para el pedido $idpedido")
+            return
+        }
         if(preferencias.getBoolean("Hoja_carga_inventario_app", false)){
-            CoroutineScope(Dispatchers.IO).launch { inventarioController.descargarProductosInventario(idpedido, this@Detallepedido) }
+            inventarioYaDescargado = true
+            CoroutineScope(Dispatchers.IO).launch {
+                inventarioController.descargarProductosInventario(idpedido, this@Detallepedido)
+            }
         }
     }
 
