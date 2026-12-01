@@ -344,22 +344,24 @@ class PedidosController {
     }
 
     //FUCION PARA RETORNAR INVENTARIO AL INVALIDAR PEDIDO
-    private fun actualizarInventarioAlInvalidar(context: Context, idPedido: Int){
-        val detallePedido = obtenerDetallePedido(idPedido, context)
+    private suspend fun actualizarInventarioAlInvalidar(context: Context, idPedido: Int){
+        val db = AppDatabase.getInstance(context)
         val bd = funciones.obtenerInstancia(context).openHelper.writableDatabase
 
         try{
-            for(item in detallePedido){
-
-                val cantidad = item.Cantidad!! + item.Bonificado!!
-
-                inventarioController.actualizarExistenciasInventario(context, cantidad, item.Id_producto!!)
+            val detalles = db.pedidosDao().obtenerDetallePedidoListSync(idPedido)
+            for (item in detalles) {
+                val idProd = item.Id_producto
+                val cantidadTotal = ((item.Cantidad ?: 0.0) + (item.Bonificado ?: 0).toDouble()).toFloat()
+                if (idProd > 0 && cantidadTotal > 0f) {
+                    inventarioController.actualizarExistenciasInventario(context, cantidadTotal, idProd)
+                }
             }
 
             bd.execSQL("UPDATE pedidos set pedido_dte_error=2 WHERE id=$idPedido")
 
         }catch (e:Exception){
-            throw Exception("ERROR AL ACTUALIZAR EL INVENTARIO AL INVALIDAR" + e.message)
+            throw Exception("ERROR AL ACTUALIZAR EL INVENTARIO AL INVALIDAR " + e.message)
         }finally {
             if (context is Activity) {
                 val intento = Intent(context, Pedido::class.java)

@@ -797,10 +797,8 @@ class Detallepedido : AppCompatActivity() {
                 if (pedido.Enviado == 1) {
                     binding.btnenviar.visibility = View.GONE
                     
-                    // Mostrar Invalidar
-                    if (pedido.pedido_dte == 1) {
-                        binding.btnInvalidar.visibility = View.VISIBLE
-                    } else if (pedido.Tipo_documento == "RC") {
+                    // Mostrar Invalidar solo si no ha sido invalidado previamente (pedido_dte_error != 2)
+                    if (pedido.pedido_dte_error != 2 && (pedido.pedido_dte == 1 || pedido.Tipo_documento == "RC")) {
                         binding.btnInvalidar.visibility = View.VISIBLE
                     } else {
                         binding.btnInvalidar.visibility = View.GONE
