@@ -277,7 +277,7 @@ class PedidosController {
     }
 
     //FUNCION PARA OBTENER SI EL DOCUMENTO TRANSMITDO ESTA INVALIDADO
-    suspend fun obtenerDocumentosTransmitidosInvalidados(idPedidoServidor:Int, context:Context, idPedido: Int) {
+    suspend fun obtenerDocumentosTransmitidosInvalidados(idPedidoServidor:String, context:Context, idPedido: Int) {
 
         preferences = context.getSharedPreferences(instancia, Context.MODE_PRIVATE)
         val servidor = funciones.getServidor(preferences.getString("ip", ""), preferences.getInt("puerto", 0).toString(), context)
@@ -288,7 +288,7 @@ class PedidosController {
             )
             val objecto =
                 Gson().toJson(datos)
-            val ruta: String = servidor + "pedido/invalidarDTE"
+            val ruta: String = servidor + "pedido/v2/invalidarDTE"
             val url = URL(ruta)
 
             val sslContext = utilidades.crearSslInseguro()

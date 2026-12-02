@@ -22,7 +22,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         //Formateando el Texto para el Versionamiento
-        val versionNameDisplay = "Ver. $appVersionName - Rev-01122026-%03d".format(appVersionCode)
+        val versionNameDisplay = "Ver. $appVersionName - Rev-02122026-%03d".format(appVersionCode)
 
         // BuildConfig
         buildConfigField("String", "VERSION_DISPLAY", "\"$versionNameDisplay\"")

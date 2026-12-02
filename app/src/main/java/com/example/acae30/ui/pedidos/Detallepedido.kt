@@ -153,7 +153,7 @@ class Detallepedido : AppCompatActivity() {
     private var enviandoPedido = false
     private var guardandoPedido = false
     private var FacturaExportacion = false
-    private var idPedidoServidor = 0
+    private var idPedidoServidor : String = ""
     private var infoCliente : Cliente? = null
 
     private lateinit var binding: ActivityDetallepedidoBinding
@@ -442,7 +442,7 @@ class Detallepedido : AppCompatActivity() {
                 tipoDocumento = it.Tipo_documento ?: "FC"
                 terminosPedidos = it.Terminos ?: ""
                 nombreSucursalPedido = it.Nombre_sucursal ?: ""
-                idPedidoServidor = it.Id_pedido_sistema ?: 0
+                idPedidoServidor = it.IdPedidoApp ?: ""
 
                 // Si el pedido ya viene cerrado (guardado localmente) o enviado, marcamos que el inventario ya fue descontado
                 inventarioYaDescargado = (it.Cerrado == 1 || it.Enviado == 1)
@@ -1172,7 +1172,7 @@ class Detallepedido : AppCompatActivity() {
     private fun habilitarOpciones(){ isProcessing = false; binding.apply { btnenviar.isEnabled = true; btncancelar.isEnabled = true; btnguardar.isEnabled = true } }
     private fun deshabilitarOpciones(){ isProcessing = true; binding.apply { btnenviar.isEnabled = false; btncancelar.isEnabled = false; btnguardar.isEnabled = false } }
 
-    private fun mensajeInvalidarDTE(context: Context, mensaje: String, idPServidor : Int, idPed: Int){
+    private fun mensajeInvalidarDTE(context: Context, mensaje: String, idPServidor : String, idPed: Int){ //idPed: Int
         AlertDialog.Builder(context).setTitle("INVALIDAR DTE").setMessage(mensaje)
             .setPositiveButton("ACEPTAR") { d, _ -> 
                 CoroutineScope(Dispatchers.IO).launch { pedidosController.obtenerDocumentosTransmitidosInvalidados(idPServidor, context, idPed) }

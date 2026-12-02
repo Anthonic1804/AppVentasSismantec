@@ -14,9 +14,9 @@ interface PedidosApi {
     //------------------------------------------------------
     // Obtener pedidos transmitidos
     //------------------------------------------------------
-    @GET("pedido/transmitido/{idPedidoApp}")
+    @GET("pedido/v2/transmitido/{idPedidoApp}")
     suspend fun obtenerPedidoTransmitido(
-        @Path("idPedidoApp") idPedidoApp: Int
+        @Path("idPedidoApp") idPedidoApp: String
     ) : Response<PedidoTransmitidoDTO>
 
     //------------------------------------------------------

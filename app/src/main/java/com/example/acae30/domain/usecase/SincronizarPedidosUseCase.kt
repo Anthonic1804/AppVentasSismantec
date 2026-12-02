@@ -50,8 +50,9 @@ class SincronizarPedidosUseCase(
                     delay(800)
 
                     // Consultar al servidor
-                    val idApp = item.idPedidoSistema ?: 0
-                    if (idApp > 0) {
+                    //val idApp = item.idPedidoSistema ?: 0
+                    val idApp = item.idPedidoApp ?: ""
+                    if (idApp.isNotEmpty()) {
                         val pedidoRemoto = repository.obtenerPedidoTransmitidoRemote(idApp, context)
 
                         if (pedidoRemoto != null && pedidoRemoto.encontrado) {

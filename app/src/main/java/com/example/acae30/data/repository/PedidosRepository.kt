@@ -127,7 +127,7 @@ class PedidosRepository(
     //---------------------------------------------------------
     // Consulta remota al servidor vía Retrofit
     //---------------------------------------------------------
-    suspend fun obtenerPedidoTransmitidoRemote(idPedidoApp: Int, context: Context): PedidoTransmitidoDTO? {
+    suspend fun obtenerPedidoTransmitidoRemote(idPedidoApp: String, context: Context): PedidoTransmitidoDTO? {
         val preferencias = context.getSharedPreferences("CONFIG_SERVIDOR", Context.MODE_PRIVATE)
         val ip = preferencias.getString("ip", "") ?: ""
         val puerto = preferencias.getInt("puerto", 0).toString()
