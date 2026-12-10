@@ -81,5 +81,8 @@ data class PermisosApp(
     val tipoBonificacion: String,
 
     //Habilitando Full Text Search
-    val habilitarFTS4: Boolean?
+    val habilitarFTS4: Boolean?,
+
+    //Escalas de Precio Automáticas
+    val escalasPrecioAutomatico: Boolean = false
 )

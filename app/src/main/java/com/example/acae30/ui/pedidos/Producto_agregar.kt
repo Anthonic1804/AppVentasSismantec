@@ -14,6 +14,7 @@ import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
@@ -23,6 +24,7 @@ import com.example.acae30.Funciones
 import com.example.acae30.controllers.ClientesController
 import com.example.acae30.controllers.InventarioController
 import com.example.acae30.data.local.appDatabase.AppDatabase
+import com.example.acae30.data.local.entity.PedidoDetalleEntity
 import com.example.acae30.data.local.models.Inventario
 import com.example.acae30.data.remote.api.clientes.ClientesApi
 import com.example.acae30.data.remote.api.retrofit.RetrofitCliente
@@ -41,6 +43,7 @@ import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.text.DecimalFormatSymbols
 import java.util.Locale
+import kotlin.math.abs
 
 class Producto_agregar : AppCompatActivity() {
     private var idproducto: Int? = 0
@@ -116,6 +119,7 @@ class Producto_agregar : AppCompatActivity() {
     private var fraccionesLote : Float = 0f
 
     private var tipoBonificacion: String = ""
+    private var escalasPrecioAutomatico: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
 
@@ -155,6 +159,7 @@ class Producto_agregar : AppCompatActivity() {
         decTotales = preferencias!!.getInt("decTotales",2)
         inventarioTiempoReal = preferencias!!.getBoolean("inventarioTiempoReal", false)
         tipoBonificacion = preferencias!!.getString("tipoBonificacion","").toString()
+        escalasPrecioAutomatico = preferencias!!.getBoolean("escalasPrecioAutomatico", false)
 
         //-----------
         //SETEANDO LOS INTENT QUE VIENEN DESDE EL FORMULARIO ANTERIOR
@@ -283,10 +288,10 @@ class Producto_agregar : AppCompatActivity() {
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                // Observar si el precio es personalizado para bloquear la UI
+                // Observar si el precio es personalizado o si está activa la escala automática para bloquear la UI
                 viewModel.esPrecioPersonalizado.collect { esEspecial ->
                     binding.apply {
-                        if (esEspecial) {
+                        if (esEspecial || escalasPrecioAutomatico) {
                             tvPrecioPersonalizado.visibility = View.VISIBLE
                             spprecio.visibility = View.GONE
                             btneditarprecio.visibility = View.GONE
@@ -425,7 +430,7 @@ class Producto_agregar : AppCompatActivity() {
             override fun onNothingSelected(parent: AdapterView<*>?) {}
 
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                if (viewModel.esPrecioPersonalizado.value) return
+                if (viewModel.esPrecioPersonalizado.value || escalasPrecioAutomatico) return
 
                 val nuevaCadena = parent!!.getItemAtPosition(position).toString()
                 val valor = nuevaCadena.substringBefore(" ").toDoubleOrNull()
@@ -623,7 +628,7 @@ class Producto_agregar : AppCompatActivity() {
     //---------------------------------------------------------------------------------
     //Configura la interfaz cuando se entra en modo edición.
     //---------------------------------------------------------------------------------
-    private fun configurarModoEdicion(detalle: com.example.acae30.data.local.entity.PedidoDetalleEntity) {
+    private fun configurarModoEdicion(detalle: PedidoDetalleEntity) {
         binding.apply {
             btnagregar.text = "ACTUALIZAR PRODUCTO"
             txttituloproducto.text = "ACTUALIZAR PRODUCTO"
@@ -821,9 +826,48 @@ class Producto_agregar : AppCompatActivity() {
         }
     }
 
+    private fun obtenerPrecioEscalaAutomatico(cantidad: Float): Float {
+        val p = viewModel.producto.value ?: return precio_iva
+        val esExento = viewModel.esClienteExento.value || (p.TipoFiscal?.trim()?.uppercase() in listOf("EXENTO", "E"))
+
+        val escalasMedida = listPrecios?.filter {
+            val itUnidad = it.Unidad?.trim()?.uppercase() ?: "UNI"
+            itUnidad == unidadActual || (itUnidad.isEmpty() && unidadActual == "UNI")
+        } ?: emptyList()
+
+        val escalaCoincidente = escalasMedida
+            .filter { (it.Cantidad ?: 0f) > 0f && (it.Cantidad ?: 0f) <= cantidad }
+            .maxByOrNull { it.Cantidad ?: 0f }
+
+        return if (escalaCoincidente != null) {
+            if (esExento) (escalaCoincidente.Precio ?: 0f) else (escalaCoincidente.Precio_iva ?: 0f)
+        } else {
+            if (unidadActual == "FRA") {
+                if (esExento) (p.Precio_u ?: 0f) else (p.Precio_u_iva ?: 0f)
+            } else {
+                if (esExento) (p.Precio ?: 0f) else (p.Precio_iva ?: 0f)
+            }
+        }
+    }
+
     private fun Totalizar(cantidad: Float) {
-        // Blindaje: No realizar cálculos si los datos maestros aún no están listos
+        // No realizar cálculos si los datos aún no están listos
         if (idcliente == null || idcliente == 0 || idproducto == null || idproducto == 0) return
+
+        var precioUi = precio_iva
+        if (escalasPrecioAutomatico && !viewModel.esPrecioPersonalizado.value && proviene != "editar") {
+            val precioAuto = obtenerPrecioEscalaAutomatico(cantidad)
+            if (precioAuto > 0f) {
+                precio_iva = precioAuto
+                precioUi = precioAuto
+            }
+            binding.apply {
+                tvPrecioPersonalizado.visibility = View.VISIBLE
+                spprecio.visibility = View.GONE
+                btneditarprecio.visibility = View.GONE
+                tvPrecioPersonalizado.text = String.format(Locale.getDefault(), "%.${decPrecios}f", precio_iva)
+            }
+        }
 
         // Delegamos el cálculo y la validación al ViewModel.
         val (base, factor) = when(unidadActual) {
@@ -846,7 +890,7 @@ class Producto_agregar : AppCompatActivity() {
             unidadBase = base,
             factorEquivalencia = factor,
             tipoBonif = tipoBonificacion,
-            precioSeleccionadoUi = precio_iva,
+            precioSeleccionadoUi = precioUi,
             sinExistencias = sinExistencias
         )
     }
@@ -1079,11 +1123,11 @@ class Producto_agregar : AppCompatActivity() {
     // CÓDIGO NUEVO: Función auxiliar para construir el objeto PedidoDetalleEntity
     // aplicando las reglas fiscales para Gravado (G), Exento (E) y No Sujeto (NS)
     //---------------------------------------------------------------------------------
-    private fun crearPedidoDetalleEntity(): com.example.acae30.data.local.entity.PedidoDetalleEntity {
-        val bonificados = binding.txtBonificados.text.toString().toInt()
-        val totalIvaStr = binding.txttotal.text.toString().replace(",", ".")
-        val totalIva = totalIvaStr.toDoubleOrNull() ?: 0.0
-        val precioFinalVm = viewModel.precioFinal.value
+    private fun crearPedidoDetalleEntity(): PedidoDetalleEntity {
+        val bonificados = binding.txtBonificados.text.toString().toIntOrNull() ?: 0
+        val cantVal = binding.txtcantidad.text.toString().toSafeDecimal().toDouble()
+        val precioIvaVal = viewModel.precioFinal.value.toDouble()
+        val totalIvaCalculado = cantVal * precioIvaVal
 
         // Determinar el tipo fiscal efectivo considerando la categoría del cliente (Prioridad absoluta para No Sujeto)
         val esClienteExento = viewModel.esClienteExento.value
@@ -1093,7 +1137,7 @@ class Producto_agregar : AppCompatActivity() {
         
         val tipoFiscalEfectivo = if (esNoSujeto) {
             "NS"
-        } else if (esClienteExento || tipoFiscalProd in listOf("E", "EXENTO", "EXENTA") || tipoFiscalProd.contains("EXENT")) {
+        } else if (esClienteExento || tipoFiscalProd in listOf("E", "EXENTO") || tipoFiscalProd.contains("EXENT")) {
             "E"
         } else {
             "G"
@@ -1101,29 +1145,29 @@ class Producto_agregar : AppCompatActivity() {
 
         // Para productos Exentos ("E") o No Sujetos ("NS"), el precio sin IVA NO se divide entre 1.13
         val precioSinIva = if (tipoFiscalEfectivo == "E" || tipoFiscalEfectivo == "NS") {
-            precioFinalVm.toDouble()
+            precioIvaVal
         } else {
-            (precioFinalVm / 1.13)
+            (precioIvaVal / 1.13)
         }
 
         val totalSinIva = if (tipoFiscalEfectivo == "E" || tipoFiscalEfectivo == "NS") {
-            totalIva
+            totalIvaCalculado
         } else {
-            (totalIva / 1.13)
+            (totalIvaCalculado / 1.13)
         }
 
-        return com.example.acae30.data.local.entity.PedidoDetalleEntity(
+        return PedidoDetalleEntity(
             id = idpedidodetalle ?: 0,
             idPedido = idpedido,
             idProducto = idproducto!!,
             descripcion = binding.txtdescripcion.text.toString(),
-            cantidad = cantidad.toDouble(),
+            cantidad = cantVal,
             unidad = unidadActual,
             idUnidad = idUnidad,
             precio = precioSinIva,
-            precioIva = precioFinalVm.toDouble(),
+            precioIva = precioIvaVal,
             total = totalSinIva,
-            totalIva = totalIva,
+            totalIva = totalIvaCalculado,
             precioOferta = 0.0,
             bonificado = bonificados,
             descuento = 0.0,
@@ -1145,16 +1189,36 @@ class Producto_agregar : AppCompatActivity() {
     }
 
     //---------------------------------------------------------------------------------
+    // Función de integridad que verifica que Total_iva == Cantidad * Precio_iva
+    //---------------------------------------------------------------------------------
+    private fun validarIntegridadDetalle(detalle: PedidoDetalleEntity): Boolean {
+        val esperadoTotalIva = detalle.cantidad * detalle.precioIva
+        val diferencia = abs(detalle.totalIva - esperadoTotalIva)
+        if (diferencia > 0.01) {
+            Timber.e("[PRODUCTO_AGREGAR] Inconsistencia detectada en el cálculo del detalle: totalIva=${detalle.totalIva} != esperado=$esperadoTotalIva")
+            Toast.makeText(
+                this, 
+                "ERROR DE INTEGRIDAD: El total ($${String.format(Locale.US, "%.2f", detalle.totalIva)}) no coincide con Cantidad * Precio ($${String.format(Locale.US, "%.2f", esperadoTotalIva)})", 
+                Toast.LENGTH_LONG
+            ).show()
+            return false
+        }
+        return true
+    }
+
+    //---------------------------------------------------------------------------------
     // Prepara el objeto de detalle del pedido y solicita la confirmación del token al ViewModel.
     //---------------------------------------------------------------------------------
     private fun prepararYConfirmarToken() {
         val detalle = crearPedidoDetalleEntity()
+        if (!validarIntegridadDetalle(detalle)) return
         Timber.d("[PRODUCTO_AGREGAR] GUARDANDO CON TOKEN - Precio: ${detalle.precioIva} | Total: ${detalle.totalIva}")
         viewModel.confirmarTokenYGuardar(codEmpleado, codigoProducto, detalle, sinExistencias)
     }
 
     private fun agregarProducto() {
         val detalle = crearPedidoDetalleEntity()
+        if (!validarIntegridadDetalle(detalle)) return
         Timber.d("[PRODUCTO_AGREGAR] GUARDANDO PRODUCTO - Precio: ${detalle.precioIva} | Total: ${detalle.totalIva}")
         viewModel.guardarProducto(detalle, sinExistencias)
     }

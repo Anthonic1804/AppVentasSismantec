@@ -190,7 +190,8 @@ class ConfigController {
                         inventarioTiempoReal = dato.optBoolean("inventario_tiempo_real", false),
                         eliminarPedidosAutomaticos = dato.optBoolean("eliminar_pedidos_automatico", false),
                         tipoBonificacion = dato.optString("tipoBonificacion", "T"),
-                        habilitarFTS4 =  dato.optBoolean("habilitarFTS4", false)
+                        habilitarFTS4 = dato.optBoolean("habilitarFTS4", false),
+                        escalasPrecioAutomatico = dato.optBoolean("escalas_precio_automatico", dato.optBoolean("escalasPrecioAutomatico", false))
                     )
 
                     confirmarPagareObligatorio(item, context)
@@ -299,7 +300,10 @@ class ConfigController {
             putString("tipoBonificacion", obj.tipoBonificacion)
 
             //Habilitar FTS4
-            putBoolean("habilitarFTS4", obj.habilitarFTS4!!)
+            putBoolean("habilitarFTS4", obj.habilitarFTS4 ?: false)
+
+            //Escalas de Precio Automáticas
+            putBoolean("escalasPrecioAutomatico", obj.escalasPrecioAutomatico)
 
         }
     }
@@ -354,6 +358,7 @@ class ConfigController {
             remove("modoDesarrollo")
 
             remove("cargaAutomaticaCatalogos")
+            remove("escalasPrecioAutomatico")
 
             //eliminando numero de decimales en precios y totales
             remove("decTotales")
