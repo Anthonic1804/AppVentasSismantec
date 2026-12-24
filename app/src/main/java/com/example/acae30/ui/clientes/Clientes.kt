@@ -228,6 +228,9 @@ class Clientes : AppCompatActivity() {
                             startActivity(intento)
                             finish()
                         }
+                        is ClientesViewModel.Navegacion.MostrarMensaje -> {
+                            funciones.mostrarAlerta(destino.mensaje, this@Clientes, binding.root)
+                        }
                         null -> {}
                     }
                     if (destino != null) viewModel.resetNavegacion()

@@ -265,6 +265,13 @@ class Detallepedido : AppCompatActivity() {
         binding.btnenviar.setOnClickListener {
             if(isProcessing) return@setOnClickListener
 
+            // VALIDACIÓN SUCURSAL: Si el cliente tiene sucursales, es obligatorio seleccionar una
+            if (!esSucursalSeleccionadaValida()) {
+                Toast.makeText(this, "DEBE SELECCIONAR UNA SUCURSAL PARA ESTE CLIENTE", Toast.LENGTH_LONG).show()
+                mostrarDialogoSucursales()
+                return@setOnClickListener
+            }
+
             // VALIDACIÓN: El pedido debe tener al menos un producto para ser enviado
             if (cantidadItemsPedido <= 0) {
                 Toast.makeText(this, "NO PUEDE ENVIAR UN PEDIDO SIN PRODUCTOS REGISTRADOS", Toast.LENGTH_SHORT).show()
@@ -284,6 +291,13 @@ class Detallepedido : AppCompatActivity() {
 
         binding.btnguardar.setOnClickListener {
             if(isProcessing) return@setOnClickListener
+
+            // VALIDACIÓN SUCURSAL: Si el cliente tiene sucursales, es obligatorio seleccionar una
+            if (!esSucursalSeleccionadaValida()) {
+                Toast.makeText(this, "DEBE SELECCIONAR UNA SUCURSAL PARA ESTE CLIENTE", Toast.LENGTH_LONG).show()
+                mostrarDialogoSucursales()
+                return@setOnClickListener
+            }
 
             // VALIDACIÓN: El pedido debe tener al menos un producto para ser guardado
             if (cantidadItemsPedido <= 0) {
@@ -612,7 +626,24 @@ class Detallepedido : AppCompatActivity() {
         }
     }
 
+    private fun esSucursalSeleccionadaValida(): Boolean {
+        val sucursales = viewModel.sucursales.value ?: listaSucursalesFull
+        val tieneSucursales = sucursales.isNotEmpty()
+        if (!tieneSucursales) return true
+
+        val seleccionValida = !nombreSucursalPedido.isNullOrEmpty() && 
+                              nombreSucursalPedido != "-- SELECCIONE UNA SUCURSAL --" && 
+                              nombreSucursalPedido != "-- TOQUE PARA SELECCIONAR SUCURSAL --"
+        return seleccionValida
+    }
+
     private fun procederAlEnvio() {
+        if (!esSucursalSeleccionadaValida()) {
+            habilitarOpciones()
+            Toast.makeText(this, "DEBE SELECCIONAR UNA SUCURSAL PARA ESTE CLIENTE", Toast.LENGTH_LONG).show()
+            mostrarDialogoSucursales()
+            return
+        }
         if (cantidadItemsPedido <= limiteItemPedido) {
             if (cantidadItemsPedido > 0) {
                 actualizarNombreSiProcede()
@@ -1071,14 +1102,7 @@ class Detallepedido : AppCompatActivity() {
     }
 
     private fun validarSelecciones(){
-        // Si el cliente tiene sucursales registradas, es obligatorio seleccionar una.
-        // Si no tiene sucursales, permitimos continuar.
-        val tieneSucursales = listaSucursalesFull.isNotEmpty()
-        val sucursalSeleccionada = !nombreSucursalPedido.isNullOrEmpty() && 
-                                  nombreSucursalPedido != "-- SELECCIONE UNA SUCURSAL --" && 
-                                  nombreSucursalPedido != "-- TOQUE PARA SELECCIONAR SUCURSAL --"
-        
-        val e = if (tieneSucursales) sucursalSeleccionada else true
+        val e = esSucursalSeleccionadaValida()
         
         binding.btnguardar.isEnabled = e
         binding.btnenviar.isEnabled = e

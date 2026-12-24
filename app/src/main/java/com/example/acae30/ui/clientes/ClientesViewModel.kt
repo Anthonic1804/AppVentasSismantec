@@ -39,6 +39,7 @@ class ClientesViewModel(
         ) : Navegacion()
         data class IrAHistorico(val idCliente: Int, val nombre: String) : Navegacion()
         data class IrADetalleCliente(val idCliente: Int) : Navegacion()
+        data class MostrarMensaje(val mensaje: String) : Navegacion()
     }
 
     private val _eventoNavegacion = MutableStateFlow<Navegacion?>(null)
@@ -77,7 +78,17 @@ class ClientesViewModel(
             val codigo = cliente.Codigo!!
 
             if (busquedaPedido) {
-                // NUEVO PEDIDO
+                // NUEVO PEDIDO / VISITA
+
+                // Validar que el Estado de Crédito del cliente sea Activo
+                val estadoCredito = cliente.Estado_credito?.trim() ?: "Activo"
+                val esActivo = estadoCredito.equals("Activo", ignoreCase = true)
+
+                if (!esActivo) {
+                    Timber.d("[CLIENTES_VM] CLIENTE INACTIVO: $estadoCredito para idCliente $idCliente")
+                    _eventoNavegacion.value = Navegacion.MostrarMensaje("CLIENTE INACTIVO")
+                    return@launch
+                }
                 
                 // LOGS DE DEPURACIÓN PARA VALIDAR EL BLOQUEO DEL PAGARÉ
                 Timber.d("[CLIENTES_VM] idCliente: $idCliente | PagareOblig: $pagareObligatorio | Terminos: ${cliente.Terminos_cliente} | Firmado: ${cliente.Firmar_pagare_app}")

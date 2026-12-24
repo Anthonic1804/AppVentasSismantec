@@ -62,7 +62,7 @@ class Producto_agregar : AppCompatActivity() {
     //private var total_param: Float? = null
     private var precioEditado: Float = 0.toFloat()
     private var existenciaProducto: Float = 0f
-    private var getSucursalPosition: Int? = null
+    //private var getSucursalPosition: Int? = null
     private var codEmpleado: Int = 0
     //private var url: String? = null
     private var codigoProducto: String = ""
@@ -322,8 +322,7 @@ class Producto_agregar : AppCompatActivity() {
                         // Cargamos el listado de precios una vez que confirmamos que el producto existe
                         cargarListadoPrecios(unidadActual)
 
-                        // REFACTORIZACIÓN: Disparamos el cálculo con la cantidad actual de la UI 
-                        // (esto captura valores restaurados por Android al volver de 2do plano)
+                        // Disparamos el cálculo con la cantidad actual de la UI
                         val cantUI = binding.txtcantidad.text.toString().toSafeDecimal()
                         if (cantUI > 0f) {
                             Totalizar(cantUI)
@@ -371,7 +370,7 @@ class Producto_agregar : AppCompatActivity() {
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                // REFACTORIZACIÓN: Observar el ID de la escala seleccionada
+                // Observar el ID de la escala seleccionada
                 viewModel.idEscalaSeleccionada.collect { id ->
                     idEscala = id
                 }
@@ -388,7 +387,7 @@ class Producto_agregar : AppCompatActivity() {
                             btnagregar.isEnabled = true
                             btnagregar.isClickable = true
                             btnagregar.setBackgroundResource(com.example.acae30.R.drawable.border_btnenviar)
-                            Timber.d("[UI_VALIDATION] BOTÓN AGREGAR HABILITADO")
+                            Timber.d("[UI_VALIDACION] BOTÓN AGREGAR HABILITADO")
                         } else {
                             if (txtcantidad.text.toString().isNotEmpty()) {
                                 txtcantidad.error = result.error
@@ -396,7 +395,7 @@ class Producto_agregar : AppCompatActivity() {
                             btnagregar.isEnabled = false
                             btnagregar.isClickable = false
                             btnagregar.setBackgroundResource(com.example.acae30.R.drawable.border_btndisable)
-                            Timber.d("[UI_VALIDATION] BOTÓN AGREGAR BLOQUEADO - Motivo: ${result.error}")
+                            Timber.d("[UI_VALIDACION] BOTÓN AGREGAR BLOQUEADO - Motivo: ${result.error}")
                         }
                     }
                 }
@@ -721,7 +720,7 @@ class Producto_agregar : AppCompatActivity() {
 
     //FUNCION PARA OBTENER LA BONIFICACION POR PRODUCTO O CLIENTE
     private fun verificarBonificados(unidad: String){
-        // Blindaje: Si los datos del producto no se han cargado, no podemos calcular bonificación
+        //Si los datos del producto no se han cargado, no podemos calcular bonificación
         val p = datosProducto ?: return
 
         //OBTENIENDO LA BONIFICACION PERSONALIZADA POR CLIENTE
@@ -760,7 +759,7 @@ class Producto_agregar : AppCompatActivity() {
                 adapter.addAll(unidades)
                 binding.spunidad.adapter = adapter
 
-                // REFACTORIZACIÓN: Si estamos en modo edición, forzamos la selección de la unidad 
+                // Si estamos en modo edición, forzamos la selección de la unidad
                 // una vez que el adaptador se ha cargado completamente.
                 if (proviene == "editar") {
                     viewModel.detallePedido.value?.let { configurarModoEdicion(it) }
@@ -780,7 +779,7 @@ class Producto_agregar : AppCompatActivity() {
 
             val tipoFiscalProd = p.TipoFiscal?.trim()?.uppercase() ?: "G"
             val esNoSujeto = (tipoFiscalProd in listOf("NS", "NO SUJETO") || tipoFiscalProd.contains("NO SUJETO"))
-            val esExento = !esNoSujeto && (viewModel.esClienteExento.value || tipoFiscalProd in listOf("E", "EXENTO", "EXENTA") || tipoFiscalProd.contains("EXENT"))
+            val esExento = !esNoSujeto && (viewModel.esClienteExento.value || tipoFiscalProd in listOf("E", "EXENTO") || tipoFiscalProd.contains("EXENT"))
 
             // Usamos el estado del ViewModel para evitar consultas SQL manuales.
             val detalle = viewModel.detallePedido.value
