@@ -1181,7 +1181,7 @@ class InventarioController {
     }
 
     //FUNCION PARA OBTENER LA CANTIDAD DE LA ESCALA SELECCIONADA
-    fun obtenerEscalaSeleccionada(context: Context, idProducto: Int, precio: Float, unidad : String): Float {
+    /*fun obtenerEscalaSeleccionada(context: Context, idProducto: Int, precio: Float, unidad : String): Float {
         val bd = funciones.obtenerInstancia(context).openHelper.readableDatabase
         var cantidadEscala = 0f
         try {
@@ -1206,7 +1206,7 @@ class InventarioController {
             println("ERROR AL OBTENER LA CANTIDAD DE LA ESCALA SELECCIONADA: ${e.message}")
         }
         return cantidadEscala
-    }
+    }*/
 
     //FUNCION PARA OBTENER DEL SERVIDOR LAS UNIDADES DE MEDIDA
     /*suspend fun obtenerUnidadesMedidaServidor(context: Context){
@@ -1786,7 +1786,7 @@ class InventarioController {
             bd.endTransaction()
         }
     }
-
+/*
     //-------------------------------------------------
     // FUNCION PARA OBTENER LA ORDEN DE DESPACHO DE LA LINEA
     //-------------------------------------------------
@@ -1868,5 +1868,5 @@ class InventarioController {
         } as UnidadMedidaModelo?
 
     }
-
+*/
 }

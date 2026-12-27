@@ -81,10 +81,10 @@ class ClientesViewModel(
                 // NUEVO PEDIDO / VISITA
 
                 // Validar que el Estado de Crédito del cliente sea Activo
-                val estadoCredito = cliente.Estado_credito?.trim() ?: "Activo"
-                val esActivo = estadoCredito.equals("Activo", ignoreCase = true)
+                val estadoCredito = cliente.Estado_credito?.trim() ?: ""
+                //val esActivo = estadoCredito.equals("Activo", ignoreCase = true)
 
-                if (!esActivo) {
+                if (estadoCredito == "Suspendido") {
                     Timber.d("[CLIENTES_VM] CLIENTE INACTIVO: $estadoCredito para idCliente $idCliente")
                     _eventoNavegacion.value = Navegacion.MostrarMensaje("CLIENTE INACTIVO")
                     return@launch

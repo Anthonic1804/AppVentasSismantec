@@ -90,6 +90,15 @@ class TicketFormatter {
         // Añadimos un salto extra para asegurar que el último ítem
         detalleBuilder.append("\n")
 
+        val ivaRetenidoVal = pedido.Iva_Retenido ?: 0f
+        val ivaPercibidoVal = pedido.Iva_Percibido ?: 0f
+        val (etiquetaIvaRetPer, valorIvaRetPer) = when {
+            ivaRetenidoVal > 0f -> "IVA RET:" to ivaRetenidoVal
+            ivaPercibidoVal > 0f -> "IVA PER:" to ivaPercibidoVal
+            else -> "IVA RET:" to 0f
+        }
+        val lineaIvaRetPer = "[L]$etiquetaIvaRetPer [R] $ ${String.format(Locale.getDefault(), "%.2f", valorIvaRetPer)}\n"
+
         val ticket = StringBuilder()
         if (data.esDte) {
             ticket.append("[C]<img>").append(PrinterTextParserImg.bitmapToHexadecimalString(printer, logoRedimensionado)).append("</img>\n")
@@ -135,7 +144,7 @@ class TicketFormatter {
                 .append("[L]--------------------------------\n")
                 .append("[L]SUB-TOTAL: [R] $ ${String.format(Locale.getDefault(), "%.2f", pedido.Suma)}\n")
                 .append("[L]IVA: [R] $ ${String.format(Locale.getDefault(), "%.2f", pedido.Iva)}\n")
-                .append("[L]IVA RET: [R] $ ${String.format(Locale.getDefault(), "%.2f", pedido.Iva_Percibido)}\n")
+                .append(lineaIvaRetPer)
                 .append("[L]TOTAL: [R] $ ${String.format(Locale.getDefault(), "%.2f", data.totalFacturado)}\n")
                 .append("[L]VENDIDO POR: ${empresa.vendedor}\n").append("[L]FECHA: ${LocalDate.now()}\n")
                 .append("[C]¡GRACIAS POR SU COMPRA! \n")
@@ -171,7 +180,7 @@ class TicketFormatter {
                 .append("[L]--------------------------------\n")
                 .append("[L]SUB-TOTAL: [R] $ ${String.format(Locale.getDefault(), "%.2f", pedido.Suma ?: 0f)}\n")
                 .append("[L]IVA: [R] $ ${String.format(Locale.getDefault(), "%.2f", pedido.Iva ?: 0f)}\n")
-                .append("[L]IVA RET: [R] $ ${String.format(Locale.getDefault(), "%.2f", pedido.Iva_Percibido ?: 0f)}\n")
+                .append(lineaIvaRetPer)
                 .append("[L]TOTAL: [R] $ ${String.format(Locale.getDefault(), "%.2f", data.totalFacturado)}\n")
                 .append("[L]VENDIDO POR: ${empresa.vendedor}\n").append("[L]FECHA: ${LocalDate.now()}\n")
                 .append("[C]¡GRACIAS POR SU COMPRA! \n")

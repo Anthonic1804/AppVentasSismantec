@@ -57,7 +57,10 @@ class GetTicketDataUseCase(
             Terminos = pedidoEntity.terminos,
             Nombre_sucursal = pedidoEntity.nombreSucursal,
             Sucursal_Direccion = pedidoEntity.dteDireccion,
-            IdPedidoApp = pedidoEntity.idPedidoApp
+            IdPedidoApp = pedidoEntity.idPedidoApp,
+            Venta_Exenta = pedidoEntity.ventaExenta.toFloat(),
+            Venta_NoSujeta = pedidoEntity.ventaNoSujeta.toFloat(),
+            Iva_Retenido = pedidoEntity.ivaRetenido.toFloat()
         )
 
         val cliente = Cliente(
